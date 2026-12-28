@@ -1,12 +1,3 @@
-import {
-  Activity,
-  TrendingUp,
-  TrendingDown,
-  BarChart3,
-  Target,
-  Shield,
-} from "lucide-react";
-
 interface IndicatorPanelProps {
   indicators: {
     rsi14: number | null;
@@ -29,146 +20,93 @@ interface IndicatorPanelProps {
 }
 
 export default function IndicatorPanel({ indicators }: IndicatorPanelProps) {
-  const trendColor =
+  const trendTone =
     indicators.trend === "bullish"
-      ? "text-green-400 bg-green-400/10"
+      ? "text-emerald-400"
       : indicators.trend === "bearish"
-      ? "text-red-400 bg-red-400/10"
-      : "text-yellow-400 bg-yellow-400/10";
+        ? "text-rose-400"
+        : "text-amber-400";
+
+  const rsiTone =
+    indicators.rsi14 == null
+      ? "text-slate-400"
+      : indicators.rsi14 < 30
+        ? "text-emerald-400"
+        : indicators.rsi14 > 70
+          ? "text-rose-400"
+          : "text-slate-100";
 
   return (
-    <div className="bg-[#111827] rounded-xl border border-gray-800 p-6">
-      <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-        <Activity className="w-5 h-5 text-blue-400" />
-        Technical Indicators
-      </h3>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {/* Trend */}
-        <IndicatorCard
-          label="Trend"
-          value={indicators.trend.toUpperCase()}
-          icon={
-            indicators.trend === "bullish" ? (
-              <TrendingUp className="w-4 h-4" />
-            ) : indicators.trend === "bearish" ? (
-              <TrendingDown className="w-4 h-4" />
-            ) : (
-              <BarChart3 className="w-4 h-4" />
-            )
-          }
-          color={trendColor}
-        />
-
-        {/* RSI */}
-        <IndicatorCard
-          label="RSI (14)"
-          value={indicators.rsi14?.toFixed(2) || "N/A"}
-          icon={<Activity className="w-4 h-4" />}
-          color={getRSIColor(indicators.rsi14)}
-        />
-
-        {/* MACD */}
-        <IndicatorCard
-          label="MACD"
-          value={indicators.macd?.toFixed(4) || "N/A"}
-          icon={<BarChart3 className="w-4 h-4" />}
-          color={
-            indicators.macd && indicators.macd > 0
-              ? "text-green-400 bg-green-400/10"
-              : "text-red-400 bg-red-400/10"
-          }
-        />
-
-        {/* MACD Histogram */}
-        <IndicatorCard
-          label="MACD Hist"
-          value={indicators.macdHistogram?.toFixed(4) || "N/A"}
-          icon={<BarChart3 className="w-4 h-4" />}
-          color={
-            indicators.macdHistogram && indicators.macdHistogram > 0
-              ? "text-green-400 bg-green-400/10"
-              : "text-red-400 bg-red-400/10"
-          }
-        />
-
-        {/* EMA 20 */}
-        <IndicatorCard
-          label="EMA 20"
-          value={indicators.ema20?.toFixed(2) || "N/A"}
-          icon={<TrendingUp className="w-4 h-4" />}
-          color="text-blue-400 bg-blue-400/10"
-        />
-
-        {/* EMA 50 */}
-        <IndicatorCard
-          label="EMA 50"
-          value={indicators.ema50?.toFixed(2) || "N/A"}
-          icon={<TrendingUp className="w-4 h-4" />}
-          color="text-purple-400 bg-purple-400/10"
-        />
-
-        {/* ATR */}
-        <IndicatorCard
-          label="ATR (14)"
-          value={indicators.atr14?.toFixed(2) || "N/A"}
-          icon={<Shield className="w-4 h-4" />}
-          color="text-orange-400 bg-orange-400/10"
-        />
-
-        {/* VWAP */}
-        <IndicatorCard
-          label="VWAP"
-          value={indicators.vwap?.toFixed(2) || "N/A"}
-          icon={<Target className="w-4 h-4" />}
-          color="text-cyan-400 bg-cyan-400/10"
-        />
+    <div className="bg-[#0F1623] rounded-lg border border-slate-800 p-5">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-base font-semibold text-slate-100">
+          Technical Indicators
+        </h3>
+        <span className={`text-xs font-mono font-semibold capitalize ${trendTone}`}>
+          {indicators.trend} trend
+        </span>
       </div>
 
-      {/* Support & Resistance */}
-      <div className="mt-4 grid grid-cols-2 gap-4">
-        <div className="bg-green-400/5 border border-green-400/20 rounded-lg p-3">
-          <p className="text-xs text-green-400 mb-1">Support</p>
-          <p className="text-lg font-bold text-white">
-            {indicators.support?.toFixed(2) || "N/A"}
-          </p>
-        </div>
-        <div className="bg-red-400/5 border border-red-400/20 rounded-lg p-3">
-          <p className="text-xs text-red-400 mb-1">Resistance</p>
-          <p className="text-lg font-bold text-white">
-            {indicators.resistance?.toFixed(2) || "N/A"}
-          </p>
-        </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 pb-4 border-b border-slate-800/80">
+        <Cell label="RSI (14)" value={indicators.rsi14?.toFixed(2) ?? "—"} className={rsiTone} />
+        <Cell
+          label="MACD"
+          value={indicators.macd?.toFixed(4) ?? "—"}
+          className={
+            indicators.macd != null && indicators.macd >= 0
+              ? "text-emerald-400"
+              : "text-rose-400"
+          }
+        />
+        <Cell
+          label="MACD Histogram"
+          value={indicators.macdHistogram?.toFixed(4) ?? "—"}
+          className={
+            indicators.macdHistogram != null && indicators.macdHistogram >= 0
+              ? "text-emerald-400"
+              : "text-rose-400"
+          }
+        />
+        <Cell label="ATR (14)" value={indicators.atr14?.toFixed(2) ?? "—"} />
+        <Cell label="EMA 20" value={indicators.ema20?.toFixed(2) ?? "—"} />
+        <Cell label="EMA 50" value={indicators.ema50?.toFixed(2) ?? "—"} />
+        <Cell label="SMA 20" value={indicators.sma20?.toFixed(2) ?? "—"} />
+        <Cell label="VWAP" value={indicators.vwap?.toFixed(2) ?? "—"} />
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 pt-4">
+        <Cell
+          label="Support"
+          value={indicators.support?.toFixed(2) ?? "—"}
+          className="text-emerald-400"
+        />
+        <Cell
+          label="Resistance"
+          value={indicators.resistance?.toFixed(2) ?? "—"}
+          className="text-rose-400"
+        />
+        <Cell label="BB Upper" value={indicators.bbUpper?.toFixed(2) ?? "—"} />
+        <Cell label="BB Lower" value={indicators.bbLower?.toFixed(2) ?? "—"} />
       </div>
     </div>
   );
 }
 
-function IndicatorCard({
+function Cell({
   label,
   value,
-  icon,
-  color,
+  className = "text-slate-100",
 }: {
   label: string;
   value: string;
-  icon: React.ReactNode;
-  color: string;
+  className?: string;
 }) {
   return (
-    <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700/50">
-      <div className="flex items-center gap-2 mb-1">
-        <span className={color}>{icon}</span>
-        <span className="text-xs text-gray-400">{label}</span>
-      </div>
-      <p className={`text-sm font-bold ${color.split(" ")[0]}`}>{value}</p>
+    <div>
+      <p className="text-xs text-slate-400">{label}</p>
+      <p className={`text-sm font-mono font-semibold mt-1 tabular-nums ${className}`}>
+        {value}
+      </p>
     </div>
   );
-}
-
-function getRSIColor(rsi: number | null): string {
-  if (rsi === null) return "text-gray-400 bg-gray-400/10";
-  if (rsi < 30) return "text-green-400 bg-green-400/10";
-  if (rsi > 70) return "text-red-400 bg-red-400/10";
-  return "text-yellow-400 bg-yellow-400/10";
 }

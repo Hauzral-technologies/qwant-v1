@@ -1,4 +1,7 @@
-import { trpc } from "../providers/trpc";
+import { Copy, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { trpc } from "@/providers/trpc";
+import { Button } from "@/components/ui/button";
 
 export default function MT5() {
   const signalsQuery = trpc.mt5.signals.useQuery(undefined, {
@@ -6,161 +9,177 @@ export default function MT5() {
   });
   const infoQuery = trpc.mt5.info.useQuery();
   const clearMutation = trpc.mt5.clear.useMutation({
-    onSuccess: () => signalsQuery.refetch(),
+    onSuccess: () => {
+      signalsQuery.refetch();
+      toast.success("Cleared MT5 signal log");
+    },
   });
 
   const signals = signalsQuery.data ?? [];
+  const fullWebhookUrl = `${window.location.origin}${infoQuery.data?.webhookUrl ?? "/api/mt5/webhook"}`;
+
+  const copyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(fullWebhookUrl);
+      toast.success("Copied webhook URL");
+    } catch {
+      toast.error("Could not copy URL");
+    }
+  };
 
   return (
-    <div className="p-6 space-y-6 text-white">
-      {/* Header */}
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">MT5 Integration</h1>
-        <p className="text-gray-400 mt-1">
-          Receive signals from MetaTrader 5 Expert Advisors
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-100">
+          MT5 Bridge
+        </h1>
+        <p className="text-sm text-slate-400 mt-1">
+          Receive trade alerts directly from MetaTrader 5 Expert Advisors.
         </p>
       </div>
 
-      {/* Setup Guide */}
-      <div className="bg-[#111827] border border-gray-800 rounded-xl p-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Setup Guide</h2>
-        <ol className="space-y-3">
-          <SetupStep number={1}>
-            Set{" "}
-            <code className="bg-gray-800 text-blue-300 px-1.5 py-0.5 rounded text-sm">
-              MT5_WEBHOOK_SECRET=your-secret
-            </code>{" "}
-            in your{" "}
-            <code className="bg-gray-800 text-blue-300 px-1.5 py-0.5 rounded text-sm">
-              .env
-            </code>{" "}
-            file
-          </SetupStep>
-          <SetupStep number={2}>
-            Your webhook URL is{" "}
-            <code className="bg-gray-800 text-green-300 px-1.5 py-0.5 rounded text-sm">
-              https://yourdomain.com/api/mt5/webhook
-            </code>
-          </SetupStep>
-          <SetupStep number={3}>
-            Copy the EA template from{" "}
-            <code className="bg-gray-800 text-yellow-300 px-1.5 py-0.5 rounded text-sm">
-              MT5_EA.mq5
-            </code>{" "}
-            in the project root
-          </SetupStep>
-          <SetupStep number={4}>
-            In the EA, set the{" "}
-            <code className="bg-gray-800 text-blue-300 px-1.5 py-0.5 rounded text-sm">
-              WebhookURL
-            </code>{" "}
-            and{" "}
-            <code className="bg-gray-800 text-blue-300 px-1.5 py-0.5 rounded text-sm">
-              WebhookSecret
-            </code>{" "}
-            inputs to match your configuration
-          </SetupStep>
-        </ol>
-      </div>
-
-      {/* Webhook info card */}
-      {infoQuery.data && (
-        <div className="bg-[#111827] border border-gray-800 rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-white mb-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-4">
+          <h2 className="text-base font-semibold text-slate-100">
             Webhook Endpoint
           </h2>
-          <div className="space-y-2 text-sm font-mono">
-            <div className="flex gap-3">
-              <span className="text-gray-500 w-20 shrink-0">URL</span>
-              <span className="text-green-400">{infoQuery.data.webhookUrl}</span>
+          <div className="space-y-3 text-sm">
+            <div>
+              <p className="text-xs text-slate-400 mb-1">Endpoint URL</p>
+              <div className="flex items-center gap-2">
+                <code className="flex-1 bg-[#090D16] border border-slate-800 rounded-md px-3 py-2 font-mono text-xs text-emerald-400 truncate">
+                  {fullWebhookUrl}
+                </code>
+                <Button
+                  variant="outline"
+                  onClick={copyUrl}
+                  className="h-8 px-2.5 border-slate-800 bg-[#090D16] text-slate-200 hover:bg-slate-800 shrink-0"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </Button>
+              </div>
             </div>
-            <div className="flex gap-3">
-              <span className="text-gray-500 w-20 shrink-0">Method</span>
-              <span className="text-blue-400">{infoQuery.data.method}</span>
+            <div className="grid grid-cols-2 gap-3 text-xs pt-1">
+              <div>
+                <p className="text-slate-400">HTTP Method</p>
+                <p className="font-mono text-slate-100 mt-1">
+                  {infoQuery.data?.method ?? "POST"}
+                </p>
+              </div>
+              <div>
+                <p className="text-slate-400">Auth Header</p>
+                <p className="font-mono text-slate-100 mt-1">X-MT5-Secret</p>
+              </div>
             </div>
-            <div className="flex gap-3">
-              <span className="text-gray-500 w-20 shrink-0">Header</span>
-              <span className="text-yellow-300">
-                X-MT5-Secret: &lt;your MT5_WEBHOOK_SECRET&gt;
-              </span>
-            </div>
-            <p className="text-gray-500 text-xs mt-3 font-sans">
-              {infoQuery.data.note}
+          </div>
+        </section>
+
+        <section className="bg-[#0F1623] border border-slate-800 rounded-lg p-5 space-y-3">
+          <h2 className="text-base font-semibold text-slate-100">
+            Setup Steps
+          </h2>
+          <ol className="space-y-2.5 text-sm text-slate-300">
+            <li>
+              <span className="font-mono text-xs text-slate-500 mr-2">01.</span>
+              Set <code className="font-mono text-xs text-blue-400">MT5_WEBHOOK_SECRET</code> in your server environment.
+            </li>
+            <li>
+              <span className="font-mono text-xs text-slate-500 mr-2">02.</span>
+              Attach <code className="font-mono text-xs text-slate-100">MT5_EA.mq5</code> from the project root to your MetaTrader 5 chart.
+            </li>
+            <li>
+              <span className="font-mono text-xs text-slate-500 mr-2">03.</span>
+              Allow WebRequest to this host in MT5 Options and enter the webhook URL and secret.
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <section className="bg-[#0F1623] border border-slate-800 rounded-lg overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-slate-100">
+              Received Signals ({signals.length})
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Polls every 10 seconds for incoming EA events.
             </p>
           </div>
-        </div>
-      )}
-
-      {/* Received Signals */}
-      <div className="bg-[#111827] border border-gray-800 rounded-xl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-white">
-            Received Signals{" "}
-            {signals.length > 0 && (
-              <span className="text-sm text-gray-400 font-normal ml-2">
-                ({signals.length})
-              </span>
-            )}
-          </h2>
-          <button
+          <Button
+            variant="outline"
             onClick={() => clearMutation.mutate()}
             disabled={clearMutation.isPending || signals.length === 0}
-            className="px-4 py-2 text-sm bg-red-600/20 hover:bg-red-600/40 text-red-400 border border-red-600/30 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="h-8 border-rose-500/30 bg-transparent text-rose-400 hover:bg-rose-500/10 text-xs"
           >
-            {clearMutation.isPending ? "Clearing..." : "Clear History"}
-          </button>
+            <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+            Clear
+          </Button>
         </div>
 
         {signalsQuery.isLoading ? (
-          <div className="text-center py-10 text-gray-500">
+          <div className="py-10 text-center text-sm text-slate-500">
             Loading signals...
           </div>
         ) : signals.length === 0 ? (
-          <div className="text-center py-10 text-gray-500">
-            No signals received yet. Configure your MT5 EA to start sending
-            signals.
+          <div className="py-10 text-center text-sm text-slate-400">
+            No signals received yet. Send a POST request from your MT5 EA to verify connectivity.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-800 text-gray-400 text-left">
-                  <th className="pb-3 pr-4 font-medium">Time</th>
-                  <th className="pb-3 pr-4 font-medium">Symbol</th>
-                  <th className="pb-3 pr-4 font-medium">Action</th>
-                  <th className="pb-3 pr-4 font-medium">Price</th>
-                  <th className="pb-3 pr-4 font-medium">SL</th>
-                  <th className="pb-3 pr-4 font-medium">TP</th>
-                  <th className="pb-3 pr-4 font-medium">Volume</th>
-                  <th className="pb-3 font-medium">Status</th>
+                <tr className="border-b border-slate-800 text-xs text-slate-400">
+                  <th className="text-left font-medium px-5 py-3">Time</th>
+                  <th className="text-left font-medium px-4 py-3">Symbol</th>
+                  <th className="text-left font-medium px-4 py-3">Action</th>
+                  <th className="text-right font-medium px-4 py-3">Price</th>
+                  <th className="text-right font-medium px-4 py-3">SL</th>
+                  <th className="text-right font-medium px-4 py-3">TP</th>
+                  <th className="text-right font-medium px-4 py-3">Lots</th>
+                  <th className="text-right font-medium px-5 py-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-800/50">
+              <tbody className="divide-y divide-slate-800/70">
                 {signals.map((item) => (
-                  <tr key={item.id} className="text-gray-300 hover:bg-gray-800/20">
-                    <td className="py-3 pr-4 text-xs text-gray-500 whitespace-nowrap">
+                  <tr key={item.id} className="hover:bg-slate-800/30">
+                    <td className="px-5 py-3 text-xs text-slate-400 tabular-nums whitespace-nowrap">
                       {new Date(item.received).toLocaleString()}
                     </td>
-                    <td className="py-3 pr-4 font-semibold text-white">
+                    <td className="px-4 py-3 font-mono font-semibold text-slate-100">
                       {item.signal.symbol}
                     </td>
-                    <td className="py-3 pr-4">
-                      <ActionBadge action={item.signal.action} />
+                    <td
+                      className={`px-4 py-3 font-mono text-xs font-semibold ${
+                        item.signal.action === "BUY"
+                          ? "text-emerald-400"
+                          : item.signal.action === "SELL"
+                            ? "text-rose-400"
+                            : "text-amber-400"
+                      }`}
+                    >
+                      {item.signal.action}
                     </td>
-                    <td className="py-3 pr-4 font-mono">
+                    <td className="px-4 py-3 text-right font-mono text-slate-200 tabular-nums">
                       {item.signal.price.toFixed(5)}
                     </td>
-                    <td className="py-3 pr-4 font-mono text-red-400">
+                    <td className="px-4 py-3 text-right font-mono text-rose-400 tabular-nums">
                       {item.signal.stopLoss.toFixed(5)}
                     </td>
-                    <td className="py-3 pr-4 font-mono text-green-400">
+                    <td className="px-4 py-3 text-right font-mono text-emerald-400 tabular-nums">
                       {item.signal.takeProfit.toFixed(5)}
                     </td>
-                    <td className="py-3 pr-4 font-mono">
+                    <td className="px-4 py-3 text-right font-mono text-slate-300 tabular-nums">
                       {item.signal.volume}
                     </td>
-                    <td className="py-3">
-                      <StatusBadge status={item.status} reason={item.reason} />
+                    <td
+                      className={`px-5 py-3 text-right text-xs font-medium ${
+                        item.status === "processed"
+                          ? "text-emerald-400"
+                          : "text-rose-400"
+                      }`}
+                      title={item.reason}
+                    >
+                      {item.status === "processed" ? "Processed" : "Rejected"}
                     </td>
                   </tr>
                 ))}
@@ -168,64 +187,7 @@ export default function MT5() {
             </table>
           </div>
         )}
-      </div>
+      </section>
     </div>
-  );
-}
-
-// --- Sub-components ---
-
-function SetupStep({
-  number,
-  children,
-}: {
-  number: number;
-  children: React.ReactNode;
-}) {
-  return (
-    <li className="flex items-start gap-3">
-      <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600/30 border border-blue-500/40 text-blue-400 text-xs font-bold flex items-center justify-center">
-        {number}
-      </span>
-      <span className="text-gray-300 text-sm leading-6">{children}</span>
-    </li>
-  );
-}
-
-function ActionBadge({ action }: { action: string }) {
-  const styles: Record<string, string> = {
-    BUY: "bg-green-500/20 text-green-400 border-green-500/40",
-    SELL: "bg-red-500/20 text-red-400 border-red-500/40",
-    CLOSE: "bg-yellow-500/20 text-yellow-400 border-yellow-500/40",
-    MODIFY: "bg-blue-500/20 text-blue-400 border-blue-500/40",
-  };
-  const cls =
-    styles[action] ?? "bg-gray-500/20 text-gray-400 border-gray-500/40";
-  return (
-    <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${cls}`}>
-      {action}
-    </span>
-  );
-}
-
-function StatusBadge({
-  status,
-  reason,
-}: {
-  status: string;
-  reason?: string;
-}) {
-  const isProcessed = status === "processed";
-  return (
-    <span
-      title={reason}
-      className={`px-2 py-0.5 rounded-full text-xs font-bold border ${
-        isProcessed
-          ? "bg-green-500/20 text-green-400 border-green-500/40"
-          : "bg-red-500/20 text-red-400 border-red-500/40"
-      }`}
-    >
-      {isProcessed ? "Processed" : "Rejected"}
-    </span>
   );
 }

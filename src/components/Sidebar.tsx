@@ -1,85 +1,132 @@
 import { Link, useLocation } from "react-router";
 import {
   LayoutDashboard,
-  Signal,
+  Star,
+  Activity,
   Wallet,
-  History,
-  Settings,
-  CreditCard,
-  Bot,
-  TrendingUp,
+  LineChart,
+  Calculator,
   Plug,
+  CreditCard,
+  Settings,
+  X,
 } from "lucide-react";
 
-const navItems = [
+const primaryNav = [
   { path: "/", label: "Dashboard", icon: LayoutDashboard },
-  { path: "/signals", label: "Signals", icon: Signal },
-  { path: "/mt5", label: "MT5 Bridge", icon: Plug },
+  { path: "/watchlist", label: "Watchlist", icon: Star },
+  { path: "/signals", label: "Signals", icon: Activity },
   { path: "/portfolio", label: "Portfolio", icon: Wallet },
-  { path: "/backtest", label: "Backtest", icon: History },
+  { path: "/backtest", label: "Backtest", icon: LineChart },
+  { path: "/tools", label: "Risk Tools", icon: Calculator },
+  { path: "/mt5", label: "MT5 Bridge", icon: Plug },
+];
+
+const accountNav = [
   { path: "/subscription", label: "Subscription", icon: CreditCard },
   { path: "/settings", label: "Settings", icon: Settings },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({
+  mobileOpen,
+  onCloseMobile,
+}: {
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+}) {
   const location = useLocation();
 
-  return (
-    <aside className="w-64 bg-[#111827] border-r border-gray-800 flex flex-col">
-      {/* Logo */}
-      <div className="p-6 border-b border-gray-800">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-            <Bot className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-              AI Trading
-            </h1>
-            <p className="text-xs text-gray-500">Bot Platform</p>
-          </div>
+  const renderLinks = (items: typeof primaryNav) =>
+    items.map((item) => {
+      const isActive = location.pathname === item.path;
+      const Icon = item.icon;
+      return (
+        <Link
+          key={item.path}
+          to={item.path}
+          onClick={onCloseMobile}
+          className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
+            isActive
+              ? "bg-blue-500/12 text-blue-400"
+              : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/60"
+          }`}
+        >
+          <Icon className="w-4 h-4 shrink-0" />
+          <span>{item.label}</span>
         </Link>
+      );
+    });
+
+  const content = (
+    <div className="flex flex-col h-full bg-[#0C121E] border-r border-slate-800/90">
+      <div className="h-14 px-5 flex items-center justify-between border-b border-slate-800/90 shrink-0">
+        <Link
+          to="/"
+          onClick={onCloseMobile}
+          className="text-base font-bold tracking-tight text-slate-100 whitespace-nowrap"
+        >
+          Qwant Trading
+        </Link>
+        <button
+          type="button"
+          onClick={onCloseMobile}
+          aria-label="Close navigation"
+          className="lg:hidden p-1.5 text-slate-400 hover:text-slate-100 rounded-md"
+        >
+          <X className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 p-4 space-y-1">
-        {navItems.map((item) => {
-          const isActive = location.pathname === item.path;
-          const Icon = item.icon;
+      <nav className="flex-1 px-3 py-4 overflow-y-auto space-y-6">
+        <div className="space-y-0.5">
+          <p className="px-3 mb-2 text-xs font-medium text-slate-500">
+            Workspace
+          </p>
+          {renderLinks(primaryNav)}
+        </div>
 
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
-                isActive
-                  ? "bg-blue-600/20 text-blue-400 border border-blue-600/30"
-                  : "text-gray-400 hover:bg-gray-800/50 hover:text-gray-200"
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              <span className="font-medium">{item.label}</span>
-              {isActive && (
-                <TrendingUp className="w-4 h-4 ml-auto text-blue-400" />
-              )}
-            </Link>
-          );
-        })}
+        <div className="space-y-0.5">
+          <p className="px-3 mb-2 text-xs font-medium text-slate-500">
+            Account
+          </p>
+          {renderLinks(accountNav)}
+        </div>
       </nav>
 
-      {/* Trial Badge */}
-      <div className="p-4 border-t border-gray-800">
-        <div className="bg-gradient-to-r from-purple-600/20 to-blue-600/20 border border-purple-500/30 rounded-lg p-4">
-          <p className="text-sm font-semibold text-purple-300">Trial Active</p>
-          <p className="text-xs text-gray-400 mt-1">30 days remaining</p>
+      <div className="p-4 border-t border-slate-800/90 shrink-0">
+        <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3.5">
+          <p className="text-xs font-semibold text-slate-200">Pro Trial</p>
+          <p className="text-xs text-slate-400 mt-0.5">
+            30 days remaining
+          </p>
           <Link
             to="/subscription"
-            className="mt-3 block text-xs text-center bg-purple-600 hover:bg-purple-500 text-white py-2 rounded-md transition-colors"
+            onClick={onCloseMobile}
+            className="mt-3 block text-center text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white py-1.5 px-3 rounded-md transition-colors whitespace-nowrap"
           >
-            Upgrade Plan
+            View Plans
           </Link>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      <aside className="hidden lg:block w-60 shrink-0">{content}</aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/60"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <aside className="relative w-64 max-w-[80vw] h-full z-10">
+            {content}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }

@@ -1,19 +1,19 @@
 import "dotenv/config";
 
-function required(name: string): string {
+function optionalEnv(name: string): string {
   const value = process.env[name];
   if (!value && process.env.NODE_ENV === "production") {
-    throw new Error(`Missing required environment variable: ${name}`);
+    console.warn(`[AI Studio] Environment variable not set: ${name}`);
   }
   return value ?? "";
 }
 
 export const env = {
-  appId: required("APP_ID"),
-  appSecret: required("APP_SECRET"),
+  appId: optionalEnv("APP_ID"),
+  appSecret: optionalEnv("APP_SECRET"),
   isProduction: process.env.NODE_ENV === "production",
-  databaseUrl: required("DATABASE_URL"),
-  kimiAuthUrl: required("KIMI_AUTH_URL"),
-  kimiOpenUrl: required("KIMI_OPEN_URL"),
+  databaseUrl: optionalEnv("DATABASE_URL"),
+  kimiAuthUrl: optionalEnv("KIMI_AUTH_URL"),
+  kimiOpenUrl: optionalEnv("KIMI_OPEN_URL"),
   ownerUnionId: process.env.OWNER_UNION_ID ?? "",
 };
